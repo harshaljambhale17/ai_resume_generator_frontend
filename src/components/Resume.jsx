@@ -9,16 +9,44 @@ import { useReactToPrint } from "react-to-print";
 const Resume = ({ data }) => {
   const resumeRef = useRef(null);
 
-  const handleDownloadPdf = () => {
-    toPng(resumeRef.current, { quality: 1.0 })
-      .then((dataUrl) => {
-        const pdf = new jsPDF("p", "mm", "a4");
-        pdf.addImage(dataUrl, "PNG", 10, 10, 190, 0);
-        pdf.save(`${data.personalInformation.fullName}.pdf`);
-      })
-      .catch((err) => {
-        console.error("Error generating PDF", err);
+  const handleDownloadPdf = async () => {
+    try {
+      const element = resumeRef.current;
+      const canvas = await toPng(element, {
+        quality: 1.0,
+        pixelRatio: 2,
       });
+
+      const imgData = canvas;
+      const pdf = new jsPDF("p", "mm", "a4");
+      
+      // A4 dimensions in mm
+      const pdfWidth = 210;
+      const pdfHeight = 297;
+      
+      // Get the dimensions of the HTML element
+      const imgWidth = pdfWidth - 20; // margins
+      const imgHeight = (element.offsetHeight * imgWidth) / element.offsetWidth;
+      
+      let heightLeft = imgHeight;
+      let position = 10;
+
+      // Add first page
+      pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+      heightLeft -= pdfHeight;
+
+      // Add additional pages if content overflows
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + 10;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+        heightLeft -= pdfHeight;
+      }
+
+      pdf.save(`${data.personalInformation.fullName}_Resume.pdf`);
+    } catch (err) {
+      console.error("Error generating PDF", err);
+    }
   };
   return (
     <>
