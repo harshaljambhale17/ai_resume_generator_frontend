@@ -15,6 +15,7 @@ const Resume = ({ data }) => {
       const canvas = await toPng(element, {
         quality: 1.0,
         pixelRatio: 2,
+        backgroundColor: '#ffffff',
       });
 
       const imgData = canvas;
@@ -25,21 +26,21 @@ const Resume = ({ data }) => {
       const pdfHeight = 297;
       
       // Get the dimensions of the HTML element
-      const imgWidth = pdfWidth - 20; // margins
+      const imgWidth = pdfWidth; // Full width, no margins
       const imgHeight = (element.offsetHeight * imgWidth) / element.offsetWidth;
       
       let heightLeft = imgHeight;
-      let position = 10;
+      let position = 0;
 
       // Add first page
-      pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
       heightLeft -= pdfHeight;
 
       // Add additional pages if content overflows
       while (heightLeft > 0) {
-        position = heightLeft - imgHeight + 10;
+        position = heightLeft - imgHeight;
         pdf.addPage();
-        pdf.addImage(imgData, "PNG", 10, position, imgWidth, imgHeight);
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
         heightLeft -= pdfHeight;
       }
 
